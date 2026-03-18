@@ -1,0 +1,108 @@
+% ---
+% APÊNDICES
+% ---
+\appendix
+
+\section{Gerador de Textos}
+\label{apend:Ger_Textos}
+\begin{singlespace}
+\begin{verbatim}
+
+import itertools
+import math
+
+def eh_primo(num):
+    """Função auxiliar para verificar se um número é primo."""
+    if num < 2:
+        return False
+    for i in range(2, int(math.sqrt(num)) + 1):
+        if num % i == 0:
+            return False
+    return True
+
+def obter_n_primos(count):
+    """Gera uma lista com os 'count' primeiros números primos."""
+    primos = []
+    num = 2
+    while len(primos) < count:
+        if eh_primo(num):
+            primos.append(num)
+        num += 1
+    return primos
+
+def gerar_textos_godel(vocabulario: list, n: int):
+    """
+    Gera todas as sequências de texto de tamanho 'n' a partir de um vocabulário
+    e calcula o número de Gödel único para cada uma.
+
+    Args:
+        vocabulario (list): Uma lista de palavras (strings).
+        n (int): O comprimento desejado para os textos gerados.
+
+    Returns:
+        dict: Um dicionário onde as chaves são os textos (em formato de tupla)
+              e os valores são seus correspondentes números de Gödel.
+    """
+    if n < 0:
+        raise ValueError("O comprimento do texto (n) não pode ser negativo.")
+        
+    if n == 0:
+        # Por convenção, a sequência vazia pode ter o número de Gödel 1.
+        return {(): 1}
+
+    # Passo 1: Mapear cada palavra para um código numérico (a partir de 1)
+    mapa_palavra_codigo = {palavra: i + 1 for i, palavra in enumerate(vocabulario)}
+    print(f"Mapeamento de palavras para códigos: {mapa_palavra_codigo}\n")
+
+    # Passo 2: Obter os primeiros 'n' números primos para a base de Gödel
+    primos = obter_n_primos(n)
+    print(f"Base de {n} números primos utilizada: {primos}\n")
+
+    # Passo 3: Gerar todas as sequências de texto possíveis de tamanho n
+    # itertools.product faz a mágica da combinação
+    todas_as_sequencias = itertools.product(vocabulario, repeat=n)
+
+    # Dicionário para armazenar os resultados
+    resultados_godel = {}
+
+    print("--- Gerando Textos e Números de Gödel ---\n")
+    # Passo 4: Calcular o número de Gödel para cada sequência
+    for sequencia in todas_as_sequencias:
+        numero_godel = 1
+        calculo_str = []
+        
+        for i, palavra in enumerate(sequencia):
+            primo_base = primos[i]
+            codigo_palavra = mapa_palavra_codigo[palavra]
+            
+            termo = primo_base ** codigo_palavra
+            numero_godel *= termo
+            
+            calculo_str.append(f"{primo_base}^{codigo_palavra}")
+
+        # Armazena o resultado e imprime o processo
+        resultados_godel[sequencia] = numero_godel
+        print(f"Texto: {sequencia}")
+        print(f"  Cálculo: {' x '.join(calculo_str)}")
+        print(f"  Número de Gödel: {numero_godel}\n")
+        
+    return resultados_godel
+
+# --- Exemplo de Uso ---
+if __name__ == "__main__":
+    # Vocabulário definido no seu artigo
+    V = ['o', 'gato', 'viu', 'rato']
+    
+    # Comprimento dos textos a serem gerados
+    tamanho_n = 2
+
+    print(f"Iniciando a geração para |V|={len(V)} e n={tamanho_n}...\n")
+    
+    resultados = gerar_textos_godel(V, tamanho_n)
+    
+    print("--- Resumo Final ---")
+    print(f"Total de textos gerados de tamanho {tamanho_n}: {len(resultados)}")
+    # print("Dicionário completo de resultados:")
+    # print(resultados)
+\end{verbatim}
+\end{singlespace}
